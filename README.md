@@ -28,6 +28,8 @@
 dsh plugin add github:dhicoc/dsh-wuyun-liuqi
 ```
 
+兼容 DSH 0.1.7-rc.2 ~ 0.3.0-rc.5（peer：`@deepseek-ai/cordis ~4.0.4 || ~4.2.0`、`@deepseek-ai/dsh-skill ^0.2.0-rc.2 || ^0.3.0-rc.1`）。
+
 > 本插件也已发布到 npm（包名 `@dhicoc/dsh-wuyun-liuqi`），但**激活仍需上面这行 `dsh plugin add`**——它从 GitHub 拉取并写入 dsh profile；单独 `npm install` 不会把技能注册进 dsh。
 
 安装后 harness 即可通过 `ctx.skills` 发现全部 37 个五运六气技能；让 agent 调用示例：

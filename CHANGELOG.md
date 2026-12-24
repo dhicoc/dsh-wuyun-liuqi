@@ -1,5 +1,14 @@
 # 更新日志
 
+## 1.3.1 (2026-12-24)
+
+对齐 DSH 0.3 宿主与发布流水线：
+
+- `peerDependencies` 放宽到 `@deepseek-ai/cordis: ~4.0.4 || ~4.2.0`、`@deepseek-ai/dsh-skill: ^0.2.0-rc.2 || ^0.3.0-rc.1`，兼容 0.3.0-rc.5 宿主（此前 1.3.0 的 `~4.0.4` / `^0.2.0-rc.2` 在 0.3 宿主上会报不兼容）。
+- `dsh.compatibility.dshReleases` 补充 `0.2.2-rc.3` / `0.3.0-rc.1` / `0.3.0-rc.5`，`engines` 补 `dsh: >=0.1.7-rc.2`。
+- `.github/workflows/publish.yml` 增加 concurrency 串行、发前查版本与 E409 幂等跳过，并去掉发布前 `npm install`（`lib/` 已随仓库提交）；避免 Release 与 tag 双触发撞 409 假失败。
+- `_selftest.mjs` 11 项断言全绿（37 候选）。
+
 ## 1.3.0 (2026-10-08)
 
 同步上游 wuyun-liuqi-skills@42e18fa（自 1.0.4 同步点 3f429d9 以来的 17 个提交），技能 36 → **37** 个。

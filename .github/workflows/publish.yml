@@ -9,6 +9,11 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
+
+concurrency:
+  group: npm-publish-${{ github.ref_name }}
+  cancel-in-progress: false
 
 jobs:
   publish:
@@ -26,12 +31,36 @@ jobs:
           node-version: 22
           registry-url: https://registry.npmjs.org
 
-      # lib/ 已预编译并随仓库提交；npm install 仅装 devDependencies（typescript），不跑构建脚本。
-      # 本仓库无 package-lock.json，故用 npm install 而非 npm ci。
-      - name: Install dependencies
-        run: npm install
+      - name: Check whether this version is already on npm
+        id: exists
+        run: |
+          set -eu
+          version="$(node -p "require('./package.json').version")"
+          pkg="$(node -p "require('./package.json').name")"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if npm view "$pkg@$version" version >/dev/null 2>&1; then
+            echo "already-published=true" >> "$GITHUB_OUTPUT"
+            echo "$pkg@$version is already on npm; skipping publish."
+          else
+            echo "already-published=false" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Publish to npm
-        run: npm publish --access public
+        if: steps.exists.outputs.already-published == 'false'
+        # lib/ 已随仓库提交；不在此处 npm install，避免 devDependencies 的旧 peer 范围
+        # 在 pnpm/npm 预发布依赖解析阶段干扰发布。
+        run: |
+          set -uo pipefail
+          log="$(mktemp)"
+          if npm publish --access public 2>&1 | tee "$log"; then
+            exit 0
+          fi
+          if grep -q 'E409' "$log" && grep -q 'Cannot publish over' "$log"; then
+            echo "::warning::npm already has this version (E409); treating as success."
+            exit 0
+          fi
+          exit 1
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
